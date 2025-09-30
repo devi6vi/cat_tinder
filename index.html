@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Tinder - Find Your Purr-fect Match!</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --background: #bbceec;
+            --text: #2d3436;
+            --light: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--light);
+            border-radius: 70px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow);
+            position:fixed;
+        }
+        
+        .header {
+            background-color: rgb(250, 42, 129);
+            color: var(--light);
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px var(--shadow);
+        }
+        
+        .header span {
+            font-size: 30px;
+        }
+        
+        .card-container {
+            padding: 20px;
+            height: 460px;
+            position: relative;
+        }
+        
+        .cat-card {
+            position: absolute;
+            width: 90%;
+            height: 400px;
+            background-color: var(--light);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow);
+            transition: transform 0.4s, opacity 10s, all 0.6s ease;
+        }
+        
+        .cat-image {
+            height: 340px;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .cat-info {
+            position: absolute;
+            bottom: 70px;
+            left: 0;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 10px;
+            border-top-right-radius: 10px;
+            max-width: 80%;
+        }
+
+        .cat-card:hover{
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgb(50, 14, 37);
+        }
+        
+        .cat-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .cat-age {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .cat-description {
+            padding: 10px;
+            font-size: 14px;
+            height: 60px;
+            background-color: var(--light);
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-around;
+            padding: 23px 12px;
+        }
+        
+        .btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px var(--shadow);
+            transition: transform 0.2s, box-shadow 0.4s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-17px);
+            box-shadow: 0 7px 15px var(--shadow);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+        
+        .dislike-btn {
+            background-color: #fc5c65;
+            color: white;
+        }
+        
+        .superlike-btn {
+            background-color: #45aaf2;
+            color: white;
+        }
+        
+        .like-btn {
+            background-color: #26de81;
+            color: white;
+        }
+        
+        .moving-right {
+            transform: translateX(120%) rotate(20deg);
+            opacity: 0;
+        }
+        
+        .moving-left {
+            transform: translateX(-120%) rotate(-20deg);
+            opacity: 0;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f0f;
+            animation: fall 3s linear forwards;
+            z-index: 1000;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            animation: fadeOut 7s forwards;
+            pointer-events: none;
+        }
+        
+        .super-like-message {
+            font-size: 52px;
+            font-weight: bold;
+            color: #45aaf2;
+            text-align: center;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .no-cats {
+            text-align: center;
+            padding: 35px;
+            font-size: 28px;
+        }
+        
+        .reset-btn {
+            margin-top: 40px;
+            padding: 25px 34px;
+            background-color: rgb(244, 140, 199);
+            color: black;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 23px;
+            box-shadow: 0 4px 10px var(--shadow);
+            transition: transform 0.2s;
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-5px);
+            background-color: #26de81;
+        }
+
+        .reset-btn:active{
+            background-color: #4ecdc4;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <span>😺</span> Cat Tinder <span>😻</span>
+        </div>
+        <div class="card-container" id="cardContainer">
+            <!-- Cat cards will be added here by JavaScript -->
+        </div>
+        <div> 
+           
+        </div>
+        <div class="buttons">
+            <button class="btn dislike-btn" id="dislikeBtn">❌</button>
+            <button class="btn superlike-btn" id="superlikeBtn">❤️</button>
+            <button class="btn like-btn" id="likeBtn">😻</button>
+        </div>
+    </div>
+
+    <script>
+        // Cat data
+        const cats = [
+            {
+                name: "Whiskers",
+                age: 3,
+                description: "Playful and energetic, loves chasing laser pointers!",
+                image: "cato1.jpeg"
+            },
+            {
+                name: "Luna",
+                age: 2,
+                description: "Sweet and gentle, enjoys cuddles and window watching.",
+                image: "cato2.jpeg"
+            },
+            {
+                name: "Oliver",
+                age: 5,
+                description: "Distinguished gentleman who loves treats and naps.",
+                image: "gentlecat.jpeg"
+            },
+            {
+                name: "Bella",
+                age: 1,
+                description: "Curious kitten, loves listening to songs",
+                image: "cato7.jpeg"
+            },
+            {
+                name: "Leo",
+                age: 4,
+                description: "Majestic and fluffy, loves being brushed daily and of course, PIZZA lover",
+                image: "cato4.jpeg"
+            },
+            {
+                name: "Lily",
+                age: 2,
+                description: "Graceful and wealthy, loves roses",
+                image: "cato5.jpeg"
+            },
+            {
+                name: "Max",
+                age: 1,
+                description: "Mischevious and naughty",
+                image: "cato6.jpeg"
+            },
+            {
+                name: "Cleo",
+                age: 3,
+                description: "Regal queen who expects to be treated like royalty.",
+                image:"cato3.jpeg"
+            }
+        ];
+        
+        // Variables to keep track of the current cat
+        let currentCatIndex = 0;
+        let cardContainer = document.getElementById('cardContainer');
+        let dislikeBtn = document.getElementById('dislikeBtn');
+        let superlikeBtn = document.getElementById('superlikeBtn');
+        let likeBtn = document.getElementById('likeBtn');
+        
+        // Initialize the app
+        function init() {
+            renderCurrentCat();
+            
+            // Add event listeners to buttons
+            dislikeBtn.addEventListener('click', () => swipeCat('left'));
+            superlikeBtn.addEventListener('click', () => swipeCat('super'));
+            likeBtn.addEventListener('click', () => swipeCat('right'));
+        }
+        
+        // Render the current cat card
+        function renderCurrentCat() {
+            // Clear the container
+            cardContainer.innerHTML = '';
+            
+            if (currentCatIndex >= cats.length) {
+                showNoMoreCats();
+                return;
+            }
+            
+            const cat = cats[currentCatIndex];
+            
+            // Create the cat card
+            const catCard = document.createElement('div');
+            catCard.className = 'cat-card';
+            catCard.id = 'currentCat';
+            
+            // Add cat image and info
+            catCard.innerHTML = `
+                <img src="${cat.image}" alt="${cat.name}" class="cat-image">
+                <div class="cat-info">
+                    <div class="cat-name">${cat.name}</div>
+                    <div class="cat-age">${cat.age} years old</div>
+                </div>
+                <div class="cat-description">${cat.description}</div>
+            `;
+            
+            // Add card to container
+            cardContainer.appendChild(catCard);
+        }
+        
+        // Handle swiping the cat card
+        function swipeCat(direction) {
+            const catCard = document.getElementById('currentCat');
+            
+            if (!catCard) return;
+            
+            if (direction === 'left') {
+                catCard.classList.add('moving-left');
+                setTimeout(nextCat, 300);
+            } else if (direction === 'right') {
+                catCard.classList.add('moving-right');
+                setTimeout(nextCat, 300);
+            } else if (direction === 'super') {
+                // Create overlay
+                const overlay = document.createElement('div');
+                overlay.className = 'overlay';
+                
+                // Create super like message
+                const message = document.createElement('div');
+                message.className = 'super-like-message';
+                message.textContent = `Super Like for ${cats[currentCatIndex].name}! 😻`;
+                overlay.appendChild(message);
+                document.body.appendChild(overlay);
+                
+                // Create confetti effect
+                createConfetti();
+                
+                // Move to next cat after celebration
+                setTimeout(() => {
+                    document.body.removeChild(overlay);
+                    catCard.classList.add('moving-right');
+                    setTimeout(nextCat, 300);
+                }, 2000);
+            }
+        }
+        
+        // Move to the next cat
+        function nextCat() {
+            currentCatIndex++;
+            renderCurrentCat();
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#45aaf2', '#26de81'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Random position, color, and size
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.top = `-20px`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = `${Math.random() * 10 + 5}px`;
+                confetti.style.height = `${Math.random() * 10 + 5}px`;
+                
+                // Random animation delay
+                confetti.style.animationDelay = `${Math.random() * 2}s`;
+                
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    document.body.removeChild(confetti);
+                }, 3000);
+            }
+        }
+        
+        // Show message when there are no more cats
+        function showNoMoreCats() {
+            cardContainer.innerHTML = `
+                <div class="no-cats">
+                    <p>No more cats to swipe! 😿</p>
+                    <button class="reset-btn" onclick="resetCats()">Start Over</button>
+                </div>
+            `;
+        }
+        
+        // Reset the app to start over
+        function resetCats() {
+            currentCatIndex = 0;
+            renderCurrentCat();
+        }
+        
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
